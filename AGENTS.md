@@ -162,3 +162,14 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Run `vendor/bin/phpunit` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
 </laravel-boost-guidelines>
+
+# Regole del progetto
+
+- App che raccoglie le richieste dei clienti e prepara bozze di risposta
+- Testi dell'interfaccia in italiano
+- Prima di modificare, proponi un piano breve e aspetta il mio ok
+- Una funzione alla volta: non cambiare cose che non ho chiesto
+- Ogni funzione ha i suoi test. Prima di dire "fatto", esegui `php artisan test` e mostrami il risultato
+- Mai password, chiavi o dati di clienti veri nel codice
+- Nessuna risposta parte senza l'approvazione di una persona
+- Alla fine spiega cosa hai cambiato in parole semplici
