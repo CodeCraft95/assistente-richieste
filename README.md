@@ -1,58 +1,83 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Assistente richieste
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+App Laravel che raccoglie le richieste dei clienti, le organizza in un pannello privato e prepara bozze di risposta. **Nessuna risposta è pronta da usare finché una persona non la approva.**
 
-## About Laravel
+> Progetto dimostrativo. Le bozze sono create da un **generatore di prova** con testi predefiniti: non è ancora collegata un'AI vera. L'app non invia email.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+![Dettaglio di una richiesta con la bozza di risposta](docs/bozza.png)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Cosa fa
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+1. Il cliente compila il modulo su `/richiesta`
+2. La richiesta compare nel pannello privato
+3. L'assistente prepara riassunto, tipo di lavoro, domande e bozza di risposta
+4. Una persona legge, corregge e approva
+5. Il testo approvato si può copiare
 
-## Learning Laravel
+| Modulo pubblico | Pannello |
+|---|---|
+| ![Modulo per le richieste](docs/modulo.png) | ![Elenco delle richieste](docs/pannello.png) |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Scelte tecniche
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- **Generatore sostituibile**: l'app usa l'interfaccia `DraftGenerator`. Per collegare un'AI vera si scrive una nuova classe, senza cambiare il resto.
+- **Pochi dati al generatore**: riceve solo tipo di lavoro e messaggio, non nome o email.
+- **Risultati controllati**: una bozza vuota, troppo lunga o con un tipo di lavoro sconosciuto viene scartata prima del salvataggio.
+- **Approvazione legata al testo letto**: se la bozza cambia in un'altra scheda, l'approvazione viene rifiutata.
+- **Accesso protetto sul server**: nessuna registrazione pubblica e limiti ai tentativi di accesso.
+- **Antispam senza servizi esterni**: campo nascosto e massimo 5 invii al minuto per indirizzo IP.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Come ho lavorato con i coding agent
 
-## Agentic Development
+Il codice è stato scritto con **Codex**, usando le regole in [`AGENTS.md`](AGENTS.md), le skill e il server MCP di Laravel Boost. Per istruzioni e revisione del codice mi ha aiutato **Claude**.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Per ogni funzione:
+
+1. scrivo cosa deve fare e cosa **non** deve fare
+2. l'agente propone un piano e aspetta il mio ok
+3. lavora su un branch separato
+4. eseguo i test e provo l'app a mano
+5. il codice viene rivisto e poi unito con una pull request
+
+Alcune correzioni nate da piani e revisioni:
+
+- il doppio clic poteva creare due richieste uguali
+- gli errori di generazione non venivano registrati nei log
+- l'approvazione doveva valere solo per la versione letta
+- sono stati tolti file non richiesti
+
+## Avvio in locale
+
+Servono PHP 8.4.1 o superiore, Composer e Node.js.
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/CodeCraft95/assistente-richieste.git
+cd assistente-richieste
+composer run setup
+php artisan admin:create
+php artisan db:seed
+composer run dev
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+`admin:create` crea l'accesso al pannello. `db:seed` aggiunge 30 richieste inventate e funziona solo in locale.
 
-## Contributing
+- Modulo: `http://localhost:8000/richiesta`
+- Pannello: `http://localhost:8000/pannello`
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Test
 
-## Code of Conduct
+```bash
+php artisan test
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Coprono modulo, antispam, login, permessi, filtri, generazione, modifica e approvazione delle bozze.
 
-## Security Vulnerabilities
+## Prossimi passi
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+- Collegare un'AI vera al posto del generatore di prova
+- Inserire l'informativa privacy definitiva
+- Configurare gli indirizzi IP dietro Cloudflare e pubblicare la demo
 
-## License
+## Autore
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Egert Llakaj · [egertllakaj.it](https://egertllakaj.it)
