@@ -20,6 +20,12 @@ class CustomerRequest extends Model
         'altro' => 'Altro',
     ];
 
+    public const STATUSES = [
+        'nuova' => 'Nuova',
+        'in_lavorazione' => 'In lavorazione',
+        'chiusa' => 'Chiusa',
+    ];
+
     /**
      * @return array{privacy_accepted_at: string}
      */

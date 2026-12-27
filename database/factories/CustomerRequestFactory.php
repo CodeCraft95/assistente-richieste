@@ -22,6 +22,7 @@ class CustomerRequestFactory extends Factory
             'email' => fake()->safeEmail(),
             'work_type' => fake()->randomElement(array_keys(CustomerRequest::WORK_TYPES)),
             'message' => fake()->paragraph(),
+            'status' => 'nuova',
             'privacy_accepted_at' => now(),
         ];
     }

@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CustomerRequestController;
+use App\Http\Controllers\Panel\CustomerRequestController as PanelCustomerRequestController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -12,3 +14,15 @@ Route::post('/richiesta', [CustomerRequestController::class, 'store'])
     ->middleware('throttle:customer-requests')
     ->name('requests.store');
 Route::view('/privacy', 'privacy')->name('privacy');
+
+Route::middleware('guest')->group(function (): void {
+    Route::get('/login', [AuthController::class, 'create'])->name('login');
+    Route::post('/login', [AuthController::class, 'store'])->name('login.store');
+});
+
+Route::middleware(['auth', 'cache.headers:private;no_store'])->group(function (): void {
+    Route::get('/pannello', [PanelCustomerRequestController::class, 'index'])->name('panel.index');
+    Route::get('/pannello/richieste/{customerRequest}', [PanelCustomerRequestController::class, 'show'])->name('panel.show');
+    Route::patch('/pannello/richieste/{customerRequest}/stato', [PanelCustomerRequestController::class, 'update'])->name('panel.update');
+    Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
+});
