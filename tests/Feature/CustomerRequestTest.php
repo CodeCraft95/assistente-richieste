@@ -48,6 +48,7 @@ class CustomerRequestTest extends TestCase
         $this->freezeTime();
         $data = $this->validData();
         $data['work_type'] = $workType;
+        $data['status'] = 'chiusa';
         $data['privacy_accepted_at'] = '2000-01-01 00:00:00';
 
         $this->post('/richiesta', $data)
@@ -59,6 +60,7 @@ class CustomerRequestTest extends TestCase
             'name' => $data['name'],
             'email' => $data['email'],
             'work_type' => $workType,
+            'status' => 'nuova',
             'message' => $data['message'],
             'privacy_accepted_at' => now(),
         ]);
