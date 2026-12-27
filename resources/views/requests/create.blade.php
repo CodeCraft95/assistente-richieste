@@ -136,13 +136,34 @@
                         @enderror
                     </div>
 
-                    <button type="submit" class="flex min-h-13 w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-[#5046e5] px-5 py-3 font-semibold text-white transition-colors hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600 active:bg-indigo-800">
-                        Invia richiesta
+                    <button id="submit-request" type="submit" class="flex min-h-13 w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-[#5046e5] px-5 py-3 font-semibold text-white transition-colors hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-600 active:bg-indigo-800 disabled:cursor-wait disabled:opacity-70">
+                        <span aria-live="polite">Invia richiesta</span>
                         <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M21.5 2.5 2.6 10a.8.8 0 0 0 .1 1.5L10 14l2.5 7.3a.8.8 0 0 0 1.5.1L21.5 2.5ZM10 14 21.5 2.5"/>
                         </svg>
                     </button>
                 </form>
+
+                <script>
+                    const submitButton = document.getElementById('submit-request');
+                    const submitLabel = submitButton.querySelector('span');
+                    const initialLabel = submitLabel.textContent;
+
+                    submitButton.form.addEventListener('submit', (event) => {
+                        if (submitButton.disabled) {
+                            event.preventDefault();
+                            return;
+                        }
+
+                        submitButton.disabled = true;
+                        submitLabel.textContent = 'Invio in corso…';
+                    });
+
+                    window.addEventListener('pageshow', () => {
+                        submitButton.disabled = false;
+                        submitLabel.textContent = initialLabel;
+                    });
+                </script>
             @endif
         </div>
     </div>
