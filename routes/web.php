@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CustomerRequestController;
 use App\Http\Controllers\Panel\CustomerRequestController as PanelCustomerRequestController;
+use App\Http\Controllers\Panel\ResponseDraftController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -24,5 +25,8 @@ Route::middleware(['auth', 'cache.headers:private;no_store'])->group(function ()
     Route::get('/pannello', [PanelCustomerRequestController::class, 'index'])->name('panel.index');
     Route::get('/pannello/richieste/{customerRequest}', [PanelCustomerRequestController::class, 'show'])->name('panel.show');
     Route::patch('/pannello/richieste/{customerRequest}/stato', [PanelCustomerRequestController::class, 'update'])->name('panel.update');
+    Route::post('/pannello/richieste/{customerRequest}/bozza', [ResponseDraftController::class, 'store'])->name('panel.drafts.store');
+    Route::patch('/pannello/richieste/{customerRequest}/bozza', [ResponseDraftController::class, 'update'])->name('panel.drafts.update');
+    Route::post('/pannello/richieste/{customerRequest}/bozza/approva', [ResponseDraftController::class, 'approve'])->name('panel.drafts.approve');
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
 });

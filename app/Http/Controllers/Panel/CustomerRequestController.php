@@ -33,6 +33,8 @@ class CustomerRequestController extends Controller
 
     public function show(CustomerRequest $customerRequest): View
     {
+        $customerRequest->load('responseDraft.approver');
+
         return view('panel.requests.show', ['customerRequest' => $customerRequest]);
     }
 
