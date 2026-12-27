@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateResponseDraft;
 use App\Models\CustomerRequest;
 use Illuminate\Http\RedirectResponse;
+use RuntimeException;
 use Throwable;
 
 class ResponseDraftController extends Controller
@@ -21,7 +22,9 @@ class ResponseDraftController extends Controller
         try {
             $generated = $generator->generate($customerRequest->work_type, $customerRequest->message);
             $attributes = $generated->validatedAttributes();
-        } catch (Throwable) {
+        } catch (Throwable $exception) {
+            report(new RuntimeException('Generazione della bozza fallita ('.$exception::class.').'));
+
             return $redirect->with('draft_error', 'Non è stato possibile preparare la bozza. La richiesta è intatta. Riprova.');
         }
 

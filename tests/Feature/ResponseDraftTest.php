@@ -8,6 +8,7 @@ use App\Models\CustomerRequest;
 use App\Models\ResponseDraft;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -107,6 +108,25 @@ class ResponseDraftTest extends TestCase
         $this->assertSame($request->getAttributes(), $request->fresh()->getAttributes());
         $this->get($url)->assertOk()->assertSeeText([$request->message, 'Non è stato possibile preparare la bozza.', 'Prepara bozza'])
             ->assertDontSeeText('Errore interno');
+    }
+
+    public function test_generation_failure_is_reported_without_the_customer_message(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $request = CustomerRequest::factory()->create(['message' => 'Dettaglio riservato del progetto']);
+        Exceptions::fake();
+        $this->mock(DraftGenerator::class)->shouldReceive('generate')->once()
+            ->andThrow(new RuntimeException('Errore interno per '.$request->message));
+
+        $this->post(route('panel.drafts.store', $request))
+            ->assertRedirect(route('panel.show', $request).'#bozza')
+            ->assertSessionHas('draft_error', 'Non è stato possibile preparare la bozza. La richiesta è intatta. Riprova.');
+
+        Exceptions::assertReportedCount(1);
+        Exceptions::assertReported(function (RuntimeException $reported) use ($request): bool {
+            return $reported->getMessage() === 'Generazione della bozza fallita (RuntimeException).'
+                && ! str_contains((string) $reported, $request->message);
+        });
     }
 
     #[DataProvider('invalidDrafts')]
