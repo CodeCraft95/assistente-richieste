@@ -55,4 +55,6 @@
             </button>
         </form>
     </div>
+
+    @include('panel.requests.draft', ['draft' => $customerRequest->responseDraft])
 </x-panel-layout>

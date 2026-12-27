@@ -6,6 +6,7 @@ use Database\Factories\CustomerRequestFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable(['name', 'email', 'work_type', 'message', 'privacy_accepted_at'])]
 class CustomerRequest extends Model
@@ -25,6 +26,12 @@ class CustomerRequest extends Model
         'in_lavorazione' => 'In lavorazione',
         'chiusa' => 'Chiusa',
     ];
+
+    /** @return HasOne<ResponseDraft, $this> */
+    public function responseDraft(): HasOne
+    {
+        return $this->hasOne(ResponseDraft::class);
+    }
 
     /**
      * @return array{privacy_accepted_at: string}

@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Contracts\DraftGenerator;
+use App\Services\FakeDraftGenerator;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -15,7 +17,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(DraftGenerator::class, FakeDraftGenerator::class);
     }
 
     /**
