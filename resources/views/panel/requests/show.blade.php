@@ -57,4 +57,18 @@
     </div>
 
     @include('panel.requests.draft', ['draft' => $customerRequest->responseDraft])
+
+    <details class="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+        <summary class="cursor-pointer font-semibold text-red-700 dark:text-red-300">Elimina richiesta</summary>
+        <form action="{{ route('panel.destroy', $customerRequest) }}" method="POST" class="mt-4 flex flex-wrap items-center justify-between gap-5">
+            @csrf
+            @method('DELETE')
+            <p class="max-w-xl leading-relaxed text-slate-600 dark:text-slate-300">
+                Verranno eliminati i dati del cliente, il messaggio e l’eventuale bozza. L’operazione non si può annullare.
+            </p>
+            <button type="submit" class="min-h-12 w-full cursor-pointer rounded-xl bg-red-700 px-5 py-3 font-semibold text-white hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-600 sm:w-auto">
+                Elimina definitivamente
+            </button>
+        </form>
+    </details>
 </x-panel-layout>
