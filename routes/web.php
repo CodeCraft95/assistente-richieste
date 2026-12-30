@@ -24,6 +24,7 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware(['auth', 'cache.headers:private;no_store'])->group(function (): void {
     Route::get('/pannello', [PanelCustomerRequestController::class, 'index'])->name('panel.index');
     Route::get('/pannello/richieste/{customerRequest}', [PanelCustomerRequestController::class, 'show'])->name('panel.show');
+    Route::delete('/pannello/richieste/{customerRequest}', [PanelCustomerRequestController::class, 'destroy'])->name('panel.destroy');
     Route::patch('/pannello/richieste/{customerRequest}/stato', [PanelCustomerRequestController::class, 'update'])->name('panel.update');
     Route::post('/pannello/richieste/{customerRequest}/bozza', [ResponseDraftController::class, 'store'])->name('panel.drafts.store');
     Route::patch('/pannello/richieste/{customerRequest}/bozza', [ResponseDraftController::class, 'update'])->name('panel.drafts.update');

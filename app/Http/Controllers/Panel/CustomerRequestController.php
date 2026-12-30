@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateCustomerRequestStatus;
 use App\Models\CustomerRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class CustomerRequestController extends Controller
@@ -44,5 +45,15 @@ class CustomerRequestController extends Controller
         $customerRequest->save();
 
         return to_route('panel.show', $customerRequest)->with('status_updated', true);
+    }
+
+    public function destroy(CustomerRequest $customerRequest): RedirectResponse
+    {
+        DB::transaction(function () use ($customerRequest): void {
+            $customerRequest->responseDraft()->delete();
+            $customerRequest->delete();
+        });
+
+        return to_route('panel.index')->with('request_deleted', true);
     }
 }

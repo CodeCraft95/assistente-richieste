@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\CustomerRequest;
+use App\Models\ResponseDraft;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -29,6 +30,8 @@ class PanelCustomerRequestTest extends TestCase
         $this->patch($url.'/stato', ['status' => 'chiusa'])->assertRedirect('/login');
         $this->getJson($url)->assertUnauthorized()->assertDontSee($request->message);
         $this->patchJson($url.'/stato', ['status' => 'chiusa'])->assertUnauthorized();
+        $this->delete($url)->assertRedirect('/login');
+        $this->deleteJson($url)->assertUnauthorized();
 
         $this->assertSame('nuova', $request->fresh()->status);
     }
@@ -138,5 +141,33 @@ class PanelCustomerRequestTest extends TestCase
             ->assertRedirect($url)->assertSessionHasErrors(['status' => 'Seleziona uno stato valido.']);
 
         $this->assertSame('nuova', $request->fresh()->status);
+    }
+
+    public function test_deleting_a_request_removes_its_draft_and_leaves_the_others(): void
+    {
+        $draft = ResponseDraft::factory()->approved()->create();
+        $request = $draft->customerRequest;
+        $otherDraft = ResponseDraft::factory()->create();
+        $this->actingAs(User::factory()->create());
+
+        $this->get('/pannello/richieste/'.$request->id)->assertOk()->assertSeeText('Elimina definitivamente');
+        $this->delete('/pannello/richieste/'.$request->id)->assertRedirect('/pannello');
+        $this->get('/pannello')->assertOk()
+            ->assertSeeText('Richiesta eliminata.')->assertDontSeeText($request->email);
+
+        $this->assertModelMissing($request);
+        $this->assertModelMissing($draft);
+        $this->assertModelExists($otherDraft);
+        $this->assertModelExists($otherDraft->customerRequest);
+    }
+
+    public function test_a_request_without_a_draft_can_be_deleted(): void
+    {
+        $request = CustomerRequest::factory()->create();
+
+        $this->actingAs(User::factory()->create())
+            ->delete('/pannello/richieste/'.$request->id)->assertRedirect('/pannello');
+
+        $this->assertModelMissing($request);
     }
 }

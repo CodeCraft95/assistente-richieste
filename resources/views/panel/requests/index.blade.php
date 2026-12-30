@@ -18,6 +18,10 @@
         </nav>
     </div>
 
+    @if (session('request_deleted'))
+        <p role="status" class="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 font-medium text-emerald-900">Richiesta eliminata.</p>
+    @endif
+
     @php($columns = 'md:grid md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_9rem_8rem_1.25rem] md:items-center md:gap-4 md:px-6')
     <section aria-label="Elenco richieste" class="md:overflow-hidden md:rounded-2xl md:border md:border-slate-200 md:bg-white md:shadow-sm dark:md:border-slate-800 dark:md:bg-slate-900">
         <div aria-hidden="true" class="{{ $columns }} hidden border-b border-slate-200 bg-slate-50 py-4 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
