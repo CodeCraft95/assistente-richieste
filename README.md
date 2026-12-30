@@ -51,7 +51,7 @@ Alcune correzioni nate da piani e revisioni:
 Servono PHP 8.4.1 o superiore, Composer e Node.js.
 
 ```bash
-git clone https://github.com/CodeCraft95/assistente-richieste.git
+git clone https://github.com/egertllakaj/assistente-richieste.git
 cd assistente-richieste
 composer run setup
 php artisan admin:create
@@ -70,13 +70,29 @@ composer run dev
 php artisan test
 ```
 
-Coprono modulo, antispam, login, permessi, filtri, generazione, modifica e approvazione delle bozze.
+Coprono modulo, antispam, login, permessi, filtri, proxy fidati, eliminazione delle richieste, generazione, modifica e approvazione delle bozze. GitHub Actions li esegue a ogni pull request e a ogni modifica su `main`.
+
+## Pubblicazione
+
+1. Parti da `.env.production.example`, non da `.env.example`: tiene spento il debug e usa i cookie solo in HTTPS
+
+   ```bash
+   cp .env.production.example .env
+   php artisan key:generate
+   ```
+
+2. Imposta `APP_URL` con l'indirizzo vero
+3. Imposta `TRUSTED_PROXIES` con l'indirizzo da cui il proxy raggiunge l'app:
+   - **Cloudflare Tunnel** sullo stesso server: di solito `127.0.0.1,::1`; con Docker, l'indirizzo del container
+   - **Cloudflare senza tunnel**: gli [intervalli IP di Cloudflare](https://www.cloudflare.com/ips/), separati da virgole
+
+   Se resta vuoto, i limiti ai tentativi contano tutti i visitatori come uno solo. Non usare `*`: se l'app è raggiungibile direttamente, chiunque può fingere un altro indirizzo.
 
 ## Prossimi passi
 
 - Collegare un'AI vera al posto del generatore di prova
 - Inserire l'informativa privacy definitiva
-- Configurare gli indirizzi IP dietro Cloudflare e pubblicare la demo
+- Pubblicare la demo
 
 ## Autore
 
